@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="UTF-8" />
   <title>Live Tracking - TruckFlow</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
@@ -34,6 +35,8 @@
     </div>
 
     <div id="map" style="display:none; height:400px;"></div>
+      </div>
+    </div>
   </main>
 
   <section class="trust">
@@ -111,8 +114,8 @@
     </div>
     <div>
       <h4>Contact</h4>
-      <p>Email: support@truckflow.com</p>
-      <p>Phone: +1 213 545 2021</p>
+      <p>Email: admin@truckflow.delivery</p>
+      <p>Phone: +1 (856) 473-7408</p>
     </div>
   </footer>
 
@@ -122,21 +125,42 @@
   <script>
     const API = window.location.origin;
     let map, marker;
+    let markerMode;
     let pollTimer = null;
     const geoCache = new Map();
+    const vehicleIcons = {
+      land: L.divIcon({
+        className: "vehicle-marker-icon",
+        html: "🚐",
+        iconSize: [42, 42],
+        iconAnchor: [21, 21]
+      }),
+      sea: L.divIcon({
+        className: "vehicle-marker-icon",
+        html: "🚢",
+        iconSize: [42, 42],
+        iconAnchor: [21, 21]
+      })
+    };
 
     async function readJsonSafe(res) {
       try { return await res.json(); } catch { return {}; }
     }
 
-    function updateMap(point) {
+    function updateMap(point, isLand) {
+      const mode = isLand === undefined ? markerMode || "land" : isLand ? "land" : "sea";
       if (!map) {
         map = L.map("map").setView([point.lat, point.lng], 8);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: "TruckFlow"
         }).addTo(map);
-        marker = L.marker([point.lat, point.lng]).addTo(map);
+        marker = L.marker([point.lat, point.lng], { icon: vehicleIcons[mode] }).addTo(map);
+        markerMode = mode;
       } else {
+        if (markerMode !== mode) {
+          marker.setIcon(vehicleIcons[mode]);
+          markerMode = mode;
+        }
         marker.setLatLng([point.lat, point.lng]);
         map.panTo([point.lat, point.lng]);
       }
@@ -144,7 +168,7 @@
 
     async function pointToCity(point) {
       if (!point || typeof point.lat !== "number" || typeof point.lng !== "number") {
-        return "Unknown location";
+        return { name: "Unknown location", isLand: true };
       }
 
       const key = `${point.lat.toFixed(4)},${point.lng.toFixed(4)}`;
@@ -154,18 +178,27 @@
         const res = await fetch(
           `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${point.lat}&longitude=${point.lng}&localityLanguage=en`
         );
+        if (!res.ok) throw new Error("Reverse geocoding failed");
         const data = await res.json();
-        const location =
+        const info = {
+          name:
           data.city ||
           data.locality ||
           data.principalSubdivision ||
           data.countryName ||
-          `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`;
+          `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`,
+          isLand: Boolean(data.countryName)
+        };
 
-        geoCache.set(key, location);
-        return location;
+        geoCache.set(key, info);
+        return info;
       } catch {
-        return `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`;
+        const info = {
+          name: `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`,
+          isLand: true
+        };
+        geoCache.set(key, info);
+        return info;
       }
     }
 
@@ -220,9 +253,10 @@
 
       document.getElementById("map").style.display = "block";
       updateMap(loc);
+      const locationInfo = await pointToCity(loc);
+      updateMap(loc, locationInfo.isLand);
       if (ship.status === "In Transit") {
-        const currentCity = await pointToCity(loc);
-        msg.innerText = `🚛 Moving: ${currentCity}`;
+        msg.innerText = `🚛 Moving: ${locationInfo.name}`;
       } else if (ship.status === "Paused") {
         const display = getStopDisplay(ship.pauseReason);
         msg.innerText = display;
@@ -241,10 +275,11 @@
           if (!p) return;
 
           updateMap(p);
+          const locationInfo = await pointToCity(p);
+          updateMap(p, locationInfo.isLand);
 
           if (s.status === "In Transit") {
-            const currentCity = await pointToCity(p);
-            msg.innerText = `🚛 Moving: ${currentCity}`;
+            msg.innerText = `🚛 Moving: ${locationInfo.name}`;
           } else if (s.status === "Paused") {
             const display = getStopDisplay(s.pauseReason);
             msg.innerText = display;
