@@ -103,7 +103,7 @@
 
   <footer>
     <div>
-      <h3>TruckFlow Logistics</h3>
+      <h3>Truck Flow Logistics</h3>
       <p>Safe, fast and reliable trucking solutions.</p>
     </div>
     <div>
@@ -152,7 +152,7 @@
       if (!map) {
         map = L.map("map").setView([point.lat, point.lng], 8);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "TruckFlow"
+          attribution: "Truck Flow"
         }).addTo(map);
         marker = L.marker([point.lat, point.lng], { icon: vehicleIcons[mode] }).addTo(map);
         markerMode = mode;
