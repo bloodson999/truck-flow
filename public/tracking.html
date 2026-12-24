@@ -238,6 +238,11 @@
         );
         if (!res.ok) throw new Error("Reverse geocoding failed");
         const data = await res.json();
+        const areaName = String(data.locality || data.city || "").trim();
+        const isWaterArea =
+          /\b(?:exclusive economic zone|international waters|territorial waters|offshore|open water|open sea)\b/i.test(areaName) ||
+          /\b(?:ocean|sea)$/i.test(areaName) ||
+          /^sea of\b/i.test(areaName);
         const info = {
           name:
           data.city ||
@@ -245,7 +250,7 @@
           data.principalSubdivision ||
           data.countryName ||
           `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`,
-          isLand: Boolean(data.countryName)
+          isLand: Boolean(data.countryName) && !isWaterArea
         };
 
         geoCache.set(key, info);

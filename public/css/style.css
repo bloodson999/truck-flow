@@ -619,12 +619,10 @@ select option {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid #fff;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 32%);
-  font-size: 25px;
+  background: transparent;
+  font-size: 31px;
   line-height: 1;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 70%));
 }
 
 .vehicle-marker-land {
