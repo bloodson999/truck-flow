@@ -609,12 +609,40 @@ select option {
 .vehicle-marker-icon {
   display: grid;
   place-items: center;
-  border: 2px solid #fff;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.vehicle-marker-glyph {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 28%);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 32%);
   font-size: 25px;
   line-height: 1;
+}
+
+.vehicle-marker-land {
+  animation: roadVehicleMotion 0.7s ease-in-out infinite;
+}
+
+.vehicle-marker-sea {
+  animation: seaVehicleMotion 1.8s ease-in-out infinite;
+}
+
+@keyframes roadVehicleMotion {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes seaVehicleMotion {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-3px) rotate(3deg); }
 }
 
 /* =========================
@@ -798,36 +826,24 @@ select option {
   position: absolute;
   left: -10%;
   top: 42%;
-  width: 110px;
-  height: 52px;
-  background: linear-gradient(135deg, #ffb020, #ff7b00);
-  border-radius: 12px 18px 12px 12px;
-  box-shadow: 0 12px 30px rgba(255, 149, 0, 0.35);
-  animation: truckDrive 6s ease-in-out infinite;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 58px;
+  background: transparent;
+  font-size: 46px;
+  line-height: 1;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
+  animation: vehiclePreviewDrive 7s linear infinite;
 }
 
-.truck-animation::before {
-  content: "";
-  position: absolute;
-  width: 28px;
-  height: 28px;
-  right: 10px;
-  bottom: -14px;
-  border-radius: 50%;
-  background: #0a0f15;
-  box-shadow: inset 0 0 0 5px #dce8f7;
+.truck-animation.sea {
+  animation-name: shipPreviewSail;
 }
 
-.truck-animation::after {
-  content: "";
-  position: absolute;
-  width: 28px;
-  height: 28px;
-  left: 12px;
-  bottom: -14px;
-  border-radius: 50%;
-  background: #0a0f15;
-  box-shadow: inset 0 0 0 5px #dce8f7;
+.map-preview-image[hidden] {
+  display: none;
 }
 
 .map-preview {
@@ -852,20 +868,28 @@ select option {
   margin: 18px auto 0;
 }
 
-@keyframes truckDrive {
+@keyframes vehiclePreviewDrive {
   0% {
     transform: translateX(-20px) translateY(0);
-    opacity: 0.7;
-  }
-  15% {
-    opacity: 1;
   }
   50% {
-    transform: translateX(42vw) translateY(-4px);
+    transform: translateX(42vw) translateY(-3px);
   }
   100% {
     transform: translateX(80vw) translateY(0);
-    opacity: 0.8;
+  }
+}
+
+@keyframes shipPreviewSail {
+  0% { transform: translateX(-20px) translateY(0) rotate(-3deg); }
+  50% { transform: translateX(42vw) translateY(-5px) rotate(3deg); }
+  100% { transform: translateX(80vw) translateY(0) rotate(-3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .truck-animation,
+  .vehicle-marker-glyph {
+    animation: none;
   }
 }
 

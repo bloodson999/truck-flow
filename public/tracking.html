@@ -47,10 +47,10 @@
       </div>
      
       <div class="map-preview-wrap">
-    <div class="map-preview-image">
+    <div class="map-preview-image" id="mapPreviewImage">
       <img src="https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&w=1200&q=85" alt="Delivery driver carrying a parcel" />
       <div class="route-line"></div>
-      <div class="truck-animation"></div>
+      <div class="truck-animation" id="previewVehicle" aria-hidden="true">🚌</div>
     </div>
 
     <div id="map" style="display:none; height:400px;"></div>
@@ -145,20 +145,22 @@
     const API = window.location.origin;
     let map, marker;
     let markerMode;
+    let markerTarget;
+    let markerAnimationFrame = null;
     let pollTimer = null;
     const geoCache = new Map();
     const vehicleIcons = {
       land: L.divIcon({
         className: "vehicle-marker-icon",
-        html: "🚐",
-        iconSize: [42, 42],
-        iconAnchor: [21, 21]
+        html: '<span class="vehicle-marker-glyph vehicle-marker-land" role="img" aria-label="Bus">🚌</span>',
+        iconSize: [48, 48],
+        iconAnchor: [24, 24]
       }),
       sea: L.divIcon({
         className: "vehicle-marker-icon",
-        html: "🚢",
-        iconSize: [42, 42],
-        iconAnchor: [21, 21]
+        html: '<span class="vehicle-marker-glyph vehicle-marker-sea" role="img" aria-label="Ship">🚢</span>',
+        iconSize: [48, 48],
+        iconAnchor: [24, 24]
       })
     };
 
@@ -166,8 +168,41 @@
       try { return await res.json(); } catch { return {}; }
     }
 
+    function animateMarkerTo(point) {
+      if (markerAnimationFrame !== null) {
+        cancelAnimationFrame(markerAnimationFrame);
+      }
+
+      const start = marker.getLatLng();
+      const duration = 1400;
+      const startedAt = performance.now();
+
+      function moveFrame(now) {
+        const progress = Math.min((now - startedAt) / duration, 1);
+        const eased = progress * progress * (3 - 2 * progress);
+        marker.setLatLng([
+          start.lat + (point.lat - start.lat) * eased,
+          start.lng + (point.lng - start.lng) * eased
+        ]);
+
+        if (progress < 1) {
+          markerAnimationFrame = requestAnimationFrame(moveFrame);
+        } else {
+          markerAnimationFrame = null;
+        }
+      }
+
+      markerAnimationFrame = requestAnimationFrame(moveFrame);
+    }
+
     function updateMap(point, isLand) {
       const mode = isLand === undefined ? markerMode || "land" : isLand ? "land" : "sea";
+      const previewVehicle = document.getElementById("previewVehicle");
+      if (previewVehicle) {
+        previewVehicle.textContent = mode === "land" ? "🚌" : "🚢";
+        previewVehicle.classList.toggle("sea", mode === "sea");
+      }
+
       if (!map) {
         map = L.map("map").setView([point.lat, point.lng], 8);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -175,13 +210,17 @@
         }).addTo(map);
         marker = L.marker([point.lat, point.lng], { icon: vehicleIcons[mode] }).addTo(map);
         markerMode = mode;
+        markerTarget = { lat: point.lat, lng: point.lng };
       } else {
         if (markerMode !== mode) {
           marker.setIcon(vehicleIcons[mode]);
           markerMode = mode;
         }
-        marker.setLatLng([point.lat, point.lng]);
-        map.panTo([point.lat, point.lng]);
+        if (markerTarget.lat !== point.lat || markerTarget.lng !== point.lng) {
+          markerTarget = { lat: point.lat, lng: point.lng };
+          animateMarkerTo(point);
+          map.panTo([point.lat, point.lng]);
+        }
       }
     }
 
@@ -249,6 +288,8 @@
       }
 
       if (pollTimer) clearInterval(pollTimer);
+      document.getElementById("mapPreviewImage").hidden = false;
+      document.getElementById("map").style.display = "none";
 
       const res = await fetch(`${API}/shipment/${encodeURIComponent(id)}`);
       const data = await readJsonSafe(res);
@@ -271,11 +312,12 @@
       }
 
       document.getElementById("map").style.display = "block";
+      document.getElementById("mapPreviewImage").hidden = true;
       updateMap(loc);
       const locationInfo = await pointToCity(loc);
       updateMap(loc, locationInfo.isLand);
       if (ship.status === "In Transit") {
-        msg.innerText = `🚛 Moving: ${locationInfo.name}`;
+        msg.innerText = `${locationInfo.isLand ? "🚌" : "🚢"} Moving: ${locationInfo.name}`;
       } else if (ship.status === "Paused") {
         const display = getStopDisplay(ship.pauseReason);
         msg.innerText = display;
@@ -298,7 +340,7 @@
           updateMap(p, locationInfo.isLand);
 
           if (s.status === "In Transit") {
-            msg.innerText = `🚛 Moving: ${locationInfo.name}`;
+            msg.innerText = `${locationInfo.isLand ? "🚌" : "🚢"} Moving: ${locationInfo.name}`;
           } else if (s.status === "Paused") {
             const display = getStopDisplay(s.pauseReason);
             msg.innerText = display;
