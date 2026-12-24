@@ -10,6 +10,24 @@ const getRoute = require("./utils/routeEngine");
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+const canonicalPagePaths = new Map([
+  ["/index.html", "/"],
+  ["/booking.html", "/booking"],
+  ["/tracking.html", "/tracking"],
+  ["/about.html", "/about"],
+  ["/admin.html", "/admin"]
+]);
+
+app.use((req, res, next) => {
+  const canonicalPath = canonicalPagePaths.get(req.path.toLowerCase());
+  if (!canonicalPath) return next();
+
+  const queryIndex = req.originalUrl.indexOf("?");
+  const query = queryIndex === -1 ? "" : req.originalUrl.slice(queryIndex);
+  return res.redirect(301, `${canonicalPath}${query}`);
+});
+
 app.use(express.static("public"));
 
 const intervals = {};
