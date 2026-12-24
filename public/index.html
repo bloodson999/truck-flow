@@ -6,8 +6,13 @@
   <meta name="application-name" content="Truck Flow" />
   <meta name="description" content="Book trucks online, arrange reliable deliveries, and track shipments in real time with Truck Flow." />
   <link rel="canonical" href="https://truckflow.delivery/" />
+  <link rel="icon" type="image/svg+xml" href="/images/truck-flow-logo.svg" />
   <meta property="og:site_name" content="Truck Flow" />
   <meta property="og:title" content="Truck Flow - Online Truck Booking &amp; Delivery" />
+  <meta property="og:description" content="Book trucks online, arrange reliable deliveries, and track shipments in real time with Truck Flow." />
+  <meta property="og:image" content="https://truckflow.delivery/images/truck-flow-logo.svg" />
+  <meta property="og:image:alt" content="Truck Flow truck logo" />
+  <meta name="twitter:card" content="summary" />
   <script>
     (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -25,10 +30,46 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Truck Flow - Online Truck Booking & Delivery",
-      "alternateName": "Truck Flow",
-      "url": "https://truckflow.delivery/"
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://truckflow.delivery/#organization",
+          "name": "Truck Flow Logistics",
+          "alternateName": "Truck Flow",
+          "url": "https://truckflow.delivery/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://truckflow.delivery/images/truck-flow-logo.svg",
+            "width": 512,
+            "height": 512
+          },
+          "image": "https://truckflow.delivery/images/truck-flow-logo.svg",
+          "description": "Online truck booking, freight and courier delivery, and shipment tracking.",
+          "email": "admin@truckflow.delivery",
+          "telephone": "+1-856-473-7408",
+          "areaServed": {
+            "@type": "Country",
+            "name": "United States"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "admin@truckflow.delivery",
+            "telephone": "+1-856-473-7408",
+            "availableLanguage": "English"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://truckflow.delivery/#website",
+          "name": "Truck Flow - Online Truck Booking & Delivery",
+          "alternateName": "Truck Flow",
+          "url": "https://truckflow.delivery/",
+          "publisher": {
+            "@id": "https://truckflow.delivery/#organization"
+          }
+        }
+      ]
     }
   </script>
   <link rel="stylesheet" href="css/style.css">

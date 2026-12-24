@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">Truck Flow logo</title>
+  <rect width="512" height="512" rx="112" fill="#07111f"/>
+  <path d="M56 374h400" fill="none" stroke="#1f8fff" stroke-linecap="round" stroke-width="24"/>
+  <path d="M104 146h224a20 20 0 0 1 20 20v156H84V166a20 20 0 0 1 20-20Z" fill="#1f8fff"/>
+  <path d="M348 210h72l54 64v48H348V210Z" fill="#12c76a"/>
+  <path d="M368 232v35h69l-30-35h-39Z" fill="#d9f2ff"/>
+  <path d="M130 178h156v22H130zm0 48h116v18H130z" fill="#d9f2ff" opacity=".92"/>
+  <circle cx="164" cy="328" r="37" fill="#07111f"/>
+  <circle cx="164" cy="328" r="17" fill="#f3f7fb"/>
+  <circle cx="399" cy="328" r="37" fill="#07111f"/>
+  <circle cx="399" cy="328" r="17" fill="#f3f7fb"/>
+</svg>
